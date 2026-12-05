@@ -23,3 +23,15 @@ Aplikasi Mobile Manajemen Peternakan **TernakKU** berbasis Kotlin (Jetpack Compo
 1. Jalankan MySQL (XAMPP) dan pastikan database `ternak` sudah dibuat.
 2. Pada branch `backend` (atau worktree `UCP2PAM_0213_backend`), jalankan `npm install` lalu `node src/index.js`.
 3. Buka folder `UCP2PAM_0213` (branch `main`) di Android Studio dan jalankan aplikasi pada Emulator Android (API 24+) atau perangkat fisik (ubah Server URL ke IP laptop).
+
+## Akun Demo
+- Email: `demo0213@example.com`
+- Password: `12345678`
+
+Akun juga dapat dibuat dari halaman Register; aplikasi otomatis login setelah
+pendaftaran berhasil.
+
+## Dokumentasi
+- `docs/AI_Prompt_Log_TernakKU.docx` — log penggunaan AI (diserahkan melalui MyKlass).
+- Branch `backend` memuat daftar endpoint, model Sequelize, aturan validasi, dan
+  dukungan query `?search=` serta `?status=`.
