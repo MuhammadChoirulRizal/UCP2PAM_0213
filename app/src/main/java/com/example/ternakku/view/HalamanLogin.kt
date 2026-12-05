@@ -1,5 +1,13 @@
 package com.example.ternakku.view
 
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,6 +45,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,12 +54,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.ternakku.view.components.InlineErrorBanner
 import com.example.ternakku.viewmodel.LoginViewModel
 
@@ -66,6 +80,23 @@ fun HalamanLogin(
     val uiState = viewModel.uiState
     var passwordVisible by remember { mutableStateOf(false) }
     var showServerDialog by remember { mutableStateOf(false) }
+
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var localNetworkGranted by remember { mutableStateOf(hasLocalNetworkPermission(context)) }
+    val localNetworkLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted -> localNetworkGranted = granted }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                localNetworkGranted = hasLocalNetworkPermission(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     LaunchedEffect(uiState.isLoginSuccess) {
         if (uiState.isLoginSuccess) {
@@ -134,6 +165,15 @@ fun HalamanLogin(
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
+
+                if (Build.VERSION.SDK_INT >= 37 && !localNetworkGranted) {
+                    LocalNetworkPermissionCard(
+                        onRequest = {
+                            localNetworkLauncher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
+                        },
+                        onOpenSettings = { openAppSettings(context) }
+                    )
+                }
 
                 if (!sessionNotice.isNullOrBlank()) {
                     Card(
@@ -320,4 +360,65 @@ fun HalamanLogin(
             }
         )
     }
+}
+
+@Composable
+private fun LocalNetworkPermissionCard(
+    onRequest: () -> Unit,
+    onOpenSettings: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 14.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer
+        ),
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                text = "Izin Jaringan Lokal Diperlukan",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onErrorContainer
+            )
+            Text(
+                text = "Android 17 membatasi akses ke alamat lokal seperti 10.0.2.2 atau IP laptop. Aktifkan izin agar aplikasi dapat terhubung ke server API.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onErrorContainer
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                TextButton(onClick = onOpenSettings) {
+                    Text("Pengaturan")
+                }
+                TextButton(onClick = onRequest) {
+                    Text("Izinkan")
+                }
+            }
+        }
+    }
+}
+
+private fun hasLocalNetworkPermission(context: Context): Boolean {
+    if (Build.VERSION.SDK_INT < 37) return true
+    return ContextCompat.checkSelfPermission(
+        context,
+        Manifest.permission.ACCESS_LOCAL_NETWORK
+    ) == PackageManager.PERMISSION_GRANTED
+}
+
+private fun openAppSettings(context: Context) {
+    val intent = Intent(
+        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+        Uri.fromParts("package", context.packageName, null)
+    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    context.startActivity(intent)
 }

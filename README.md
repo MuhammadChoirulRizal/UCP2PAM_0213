@@ -19,10 +19,35 @@ Aplikasi Mobile Manajemen Peternakan **TernakKU** berbasis Kotlin (Jetpack Compo
    - **Delete**: Hapus data ternak dengan dialog konfirmasi.
    - **Search & Filter**: Pencarian real-time berdasarkan nama/jenis hewan dan filter status (`Semua`, `Tersedia`, `Terjual`).
 
+## Tangkapan Layar
+| Login | Katalog |
+|:---:|:---:|
+| <img src="docs/screenshots/00-login.png" width="320" /> | <img src="docs/screenshots/01-home.png" width="320" /> |
+
+| Detail Hewan | Form Tambah/Edit |
+|:---:|:---:|
+| <img src="docs/screenshots/02-detail.png" width="320" /> | <img src="docs/screenshots/03-form.png" width="320" /> |
+
 ## Cara Menjalankan
 1. Jalankan MySQL (XAMPP) dan pastikan database `ternak` sudah dibuat.
 2. Pada branch `backend` (atau worktree `UCP2PAM_0213_backend`), jalankan `npm install` lalu `node src/index.js`.
 3. Buka folder `UCP2PAM_0213` (branch `main`) di Android Studio dan jalankan aplikasi pada Emulator Android (API 24+) atau perangkat fisik (ubah Server URL ke IP laptop).
+4. Pada Android 17 (API 37), izinkan akses **jaringan lokal / perangkat di sekitar** saat diminta agar aplikasi dapat menghubungi `10.0.2.2` atau IP laptop.
+
+## Catatan Android 17 (API 37)
+Mulai Android 17, akses ke alamat jaringan lokal (mis. `10.0.2.2` untuk emulator
+atau `192.168.x.x` untuk HP fisik) memerlukan izin runtime
+`ACCESS_LOCAL_NETWORK`. Aplikasi meminta izin tersebut saat pertama dibuka.
+Jika pernah ditolak, buka **Pengaturan > Aplikasi > TernakKU > Izin > Perangkat
+di sekitar** lalu aktifkan, atau gunakan tombol **Pengaturan** pada banner di
+halaman login.
+
+## Build APK
+```bash
+./gradlew assembleDebug
+```
+APK dihasilkan di `app/build/outputs/apk/debug/app-debug.apk`. Pada Windows,
+set `JAVA_HOME` ke JDK 21 terlebih dahulu.
 
 ## Akun Demo
 - Email: `demo0213@example.com`
