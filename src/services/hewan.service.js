@@ -1,4 +1,5 @@
 const { db } = require('../models');
+const { Op } = require('sequelize');
 
 class HewanService {
   static async create(payload) {
@@ -14,8 +15,29 @@ class HewanService {
     }
   }
 
-  static async getAll() {
+  /**
+   * Mengambil seluruh data hewan.
+   * Mendukung pencarian nama/jenis lewat query `search` dan filter `status`.
+   *
+   * Contoh: GET /api/v1/hewan?search=sapi&status=tersedia
+   */
+  static async getAll({ search, status } = {}) {
+    const where = {};
+
+    const keyword = typeof search === 'string' ? search.trim() : '';
+    if (keyword) {
+      where[Op.or] = [
+        { nama: { [Op.like]: `%${keyword}%` } },
+        { jenis: { [Op.like]: `%${keyword}%` } },
+      ];
+    }
+
+    if (status === 'tersedia' || status === 'terjual') {
+      where.status = status;
+    }
+
     return await db.Hewan.findAll({
+      where,
       order: [['createdAt', 'DESC']]
     });
   }
