@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">TernakKU</string>
+    <string name="tagline">Manajemen Peternakan Modern</string>
+    <string name="login_title">Masuk ke TernakKU</string>
+    <string name="register_title">Daftar Akun Baru</string>
+    <string name="home_title">Katalog TernakKU</string>
+    <string name="entry_title">Tambah Hewan Ternak</string>
+    <string name="detail_title">Detail Hewan Ternak</string>
+    <string name="edit_title">Edit Data Ternak</string>
+    <string name="loading">Memuat data...</string>
+    <string name="retry">Coba Lagi</string>
+    <string name="logout">Keluar</string>
+</resources>
